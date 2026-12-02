@@ -1,0 +1,56 @@
+/* MARA · estilos compartidos (tienda y panel) */
+:root{
+  --rosa:#CF9B9B; --rosa-suave:#EBD3D0; --rosa-osc:#A9706F;
+  --beige:#F8F3EA; --crema:#F3EADB; --blanco:#FFFCF8;
+  --tinta:#2F2222; --gris:#7C6E6A; --linea:#E8DDD0;
+  --ok:#5E8B6B; --error:#B4524B;
+  --serif:'Fraunces',Georgia,serif; --sans:'DM Sans',system-ui,-apple-system,sans-serif;
+  --radio:14px; --sombra:0 10px 30px rgba(80,50,40,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--beige);color:var(--tinta);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.oculto{display:none!important}
+.contenedor{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;
+  font-weight:600;font-size:15px;letter-spacing:.02em;transition:transform .15s,background .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-rosa{background:var(--rosa);color:var(--tinta)}
+.btn-rosa:hover{background:#c58d8d}
+.btn-tinta{background:var(--tinta);color:var(--blanco)}
+.btn-linea{border:1.5px solid var(--tinta);color:var(--tinta);background:transparent}
+.btn-suave{background:var(--crema);color:var(--tinta)}
+.btn-peligro{background:transparent;color:var(--error);border:1.5px solid var(--error)}
+.btn-bloque{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* Formularios */
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.campo label{font-size:13px;font-weight:600;color:var(--gris);letter-spacing:.03em}
+.input,select.input,textarea.input{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--linea);border-radius:12px;background:var(--blanco);font-size:16px;outline:none}
+textarea.input{min-height:90px;resize:vertical}
+.input:focus{border-color:var(--rosa)}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Etiquetas */
+.etq{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.12em;padding:5px 9px;border-radius:999px;background:var(--blanco);color:var(--tinta)}
+.etq-NUEVO{background:var(--blanco)}
+.etq-BEST{background:var(--tinta);color:var(--blanco)}
+.etq-SALE{background:var(--rosa);color:var(--tinta)}
+.etq-AGOTADA{background:#6d6360;color:#fff}
+
+/* Aviso flotante */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--tinta);color:var(--blanco);
+  padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
+.toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--error)}
+
+.cargando{padding:60px 0;text-align:center;color:var(--gris)}
+.precio-ant{color:var(--gris);text-decoration:line-through;font-size:.9em;margin-left:8px;font-weight:400}
