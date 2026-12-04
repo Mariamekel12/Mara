@@ -263,7 +263,7 @@ let dentro = false;
 
 function toast(msg, error){
   const t = $('#toast'); t.textContent = msg; t.className = 'toast ver' + (error ? ' error' : '');
-  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 2800);
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', error ? 8000 : 2800);
 }
 function msgLogin(texto, info){ const m = $('#login-msg'); m.textContent = texto || ''; m.className = 'msg' + (info ? ' info' : '') + (texto ? '' : ' oculto'); }
 
@@ -392,7 +392,7 @@ function pintarProductos(){
       '<div class="p">Venta ' + dinero(p.price) + ' · Costo ' + dinero(p.cost) + '</div>' +
       '<div class="p">Ganancia <span class="g' + (gan < 0 ? ' neg' : '') + '">' + dinero(gan) + ' (' + pct + '%)</span></div></div>' +
       '<div class="der"><span class="pill ' + (p.published ? 'pub' : 'no') + '">' + (p.published ? 'Publicado' : 'Oculto') + '</span>' +
-      (s ? '<span>' + s + ' en stock</span>' : '<span class="pill ago">AGOTADO</span>') + '</div></button>';
+      (!varsDe(p.id).length ? '<span class="pill ago">SIN TALLAS</span>' : s ? '<span>' + s + ' en stock</span>' : '<span class="pill ago">AGOTADO</span>') + '</div></button>';
   }).join('');
 }
 $('#buscar').addEventListener('input', pintarProductos);
@@ -413,6 +413,7 @@ function abrirEditor(id){
     if (!colores.find(c => c.key === v.color_key)) colores.push({key:v.color_key, name:v.color_name || '', hex:v.color_hex || '#cccccc'});
     tallas.add(v.size); stock[v.size + '|' + v.color_key] = v.stock || 0;
   });
+  if (!colores.length) colores.push({key: claveColor('color'), name:'', hex:'#cf9b9b'});
   ed = {id: p ? p.id : null, original: p ? fotos(p) : [], fotos: p ? fotos(p).slice() : [], subidas: [], colores, tallas, stock, guardando:false};
   $('#ed-titulo').textContent = p ? 'Editar producto' : 'Nuevo producto';
   $('#ed-nombre').value = p ? p.name : '';
@@ -579,6 +580,11 @@ async function guardar(){
   const nombres = ed.colores.map(c => c.name.trim().toLowerCase());
   if (new Set(nombres).size !== nombres.length){ toast('Hay colores con el mismo nombre', true); return; }
 
+  const ts0 = TALLAS.filter(t => ed.tallas.has(t));
+  if (!ts0.length){ toast('Elige al menos una talla (usa "Única" si la prenda no tiene tallas)', true); return; }
+  const totalU = ed.colores.reduce((a,c) => a + ts0.reduce((q,t) => q + (ed.stock[t + '|' + c.key] || 0), 0), 0);
+  if (totalU === 0 && !confirm('Todas las unidades están en 0: la prenda saldrá AGOTADA en la tienda. ¿Guardar así?')) return;
+
   ed.guardando = true; const b = $('#ed-guardar'); b.disabled = true; b.textContent = 'Guardando…';
   const fila = {
     name: nombre, description: $('#ed-desc').value.trim(),
@@ -587,12 +593,12 @@ async function guardar(){
     published: $('#ed-pub').checked, images: ed.fotos
   };
   try {
-    let id = ed.id;
+    let id = ed.id; const esNuevo = !id;
     if (id){
       const { error } = await sb.from('products').update(fila).eq('id', id);
       if (error) throw error;
     } else {
-      const { data, error } = await sb.from('products').insert(fila).select('id').single();
+      const { data, error } = await sb.from('products').insert(Object.assign({}, fila, {published:false})).select('id').single();
       if (error) throw error;
       id = data.id; ed.id = id;
     }
@@ -609,6 +615,10 @@ async function guardar(){
     const sobran = varsDe(id).filter(v => !deseadas.find(d => d.size === v.size && d.color_key === v.color_key)).map(v => v.id);
     if (sobran.length){
       const { error } = await sb.from('variants').delete().in('id', sobran);
+      if (error) throw error;
+    }
+    if (esNuevo && fila.published){
+      const { error } = await sb.from('products').update({published:true}).eq('id', id);
       if (error) throw error;
     }
     // fotos quitadas
