@@ -10,6 +10,6 @@ window.MARA_CONFIG = {
   WHATSAPP: '584248239879',   // número de la tienda, solo dígitos, con código de país
   MONEDA: '$',
   BUCKET: 'productos',
-  FRASE: 'Elegancia suave para todos los días',
+  FRASE: 'Especially Selected',
   SUBFRASE: 'Piezas femeninas, cómodas y atemporales.'
 };
