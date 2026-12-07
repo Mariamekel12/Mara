@@ -547,12 +547,12 @@ function pintarMatriz(){
   let total = 0;
   const filas = ed.colores.map(c => {
     let fila = 0;
-    const celdas = ts.map(t => { const k = t + '|' + c.key; const v = ed.stock[k] || 0; fila += v; return '<td><input type="number" min="0" step="1" inputmode="numeric" data-k="' + esc(k) + '" value="' + v + '" aria-label="' + esc(c.name + ' ' + t) + '"></td>'; }).join('');
+    const celdas = ts.map(t => { const k = t + '|' + c.key; const v = ed.stock[k] != null ? ed.stock[k] : 1; fila += v; return '<td><input type="number" min="0" step="1" inputmode="numeric" data-k="' + esc(k) + '" value="' + v + '" aria-label="' + esc(c.name + ' ' + t) + '"></td>'; }).join('');
     total += fila;
     return '<tr><td class="col"><i style="background:' + esc(c.hex) + '"></i>' + esc(c.name || 'Sin color') + '</td>' + celdas + '<td class="tot" data-fila>' + fila + '</td></tr>';
   }).join('');
   $('#ed-matriz').innerHTML = '<div class="matriz"><table><thead><tr><th></th>' + ts.map(t => '<th>' + t + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
-    '<p class="ayuda" style="margin-top:10px">Unidades disponibles por color y talla. Con 0 se muestra como no disponible.</p>';
+    '<p class="ayuda" style="margin-top:10px">Cada talla empieza en 1 unidad: súbela a mano si tienes más. Con 0 se muestra como no disponible.</p>';
   $('#ed-total-stock').textContent = total + ' unidades';
 }
 $('#ed-matriz').addEventListener('input', () => {
