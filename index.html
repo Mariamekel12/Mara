@@ -362,8 +362,9 @@ function pintarFicha(){
   const etqs = (agotada ? '<span class="etq etq-AGOTADA">AGOTADA</span>' : '') + (p.tag ? '<span class="etq etq-' + tagClase(p.tag) + '">' + esc(p.tag) + '</span>' : '');
 
   let opciones = '';
+  const sinColor = cols.length === 1 && cols[0].key === 'unico' && cols[0].name === 'Único';
   if (cols.length){
-    opciones += '<div class="grupo"><div class="tit">Color<span>' + esc(colorActual ? colorActual.name : '') + '</span></div><div class="colores">' +
+    if (!sinColor) opciones += '<div class="grupo"><div class="tit">Color<span>' + esc(colorActual ? colorActual.name : '') + '</span></div><div class="colores">' +
       cols.map(c => '<button class="color' + (c.key === sel.color ? ' sel' : '') + (c.stock ? '' : ' sin') + '" data-color="' + esc(c.key) + '" style="background:' + esc(c.hex || '#ddd') + '" aria-label="' + esc(c.name) + '" title="' + esc(c.name) + '"></button>').join('') +
       '</div></div>';
     opciones += '<div class="grupo"><div class="tit">Talla</div><div class="tallas">' +

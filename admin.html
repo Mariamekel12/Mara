@@ -214,7 +214,7 @@ table.tabla{width:100%;border-collapse:collapse;font-size:14px}
     </div>
 
     <div class="sec">
-      <h4>Colores</h4>
+      <h4>Colores <small>Opcional: déjalo vacío si no aplica</small></h4>
       <div id="ed-colores"></div>
       <button type="button" class="btn btn-suave btn-bloque" id="ed-add-color">+ Agregar color</button>
     </div>
@@ -410,10 +410,10 @@ function abrirEditor(id){
   const vs = p ? varsDe(p.id) : [];
   const colores = []; const stock = {}; const tallas = new Set();
   vs.forEach(v => {
-    if (!colores.find(c => c.key === v.color_key)) colores.push({key:v.color_key, name:v.color_name || '', hex:v.color_hex || '#cccccc'});
+    if (!colores.find(c => c.key === v.color_key)) colores.push({key:v.color_key, name:(v.color_key === 'unico' && v.color_name === 'Único') ? '' : (v.color_name || ''), hex:v.color_hex || '#cccccc'});
     tallas.add(v.size); stock[v.size + '|' + v.color_key] = v.stock || 0;
   });
-  if (!colores.length) colores.push({key: claveColor('color'), name:'', hex:'#cf9b9b'});
+  if (!colores.length) colores.push({key:'unico', name:'', hex:'#cccccc'});
   ed = {id: p ? p.id : null, original: p ? fotos(p) : [], fotos: p ? fotos(p).slice() : [], subidas: [], colores, tallas, stock, guardando:false};
   $('#ed-titulo').textContent = p ? 'Editar producto' : 'Nuevo producto';
   $('#ed-nombre').value = p ? p.name : '';
@@ -520,9 +520,9 @@ $('#ed-tallas').addEventListener('change', () => {
 function pintarColores(){
   $('#ed-colores').innerHTML = ed.colores.length ? ed.colores.map(c =>
     '<div class="color-fila" data-key="' + esc(c.key) + '"><input type="color" value="' + esc(c.hex) + '" aria-label="Color">' +
-    '<input class="input" type="text" placeholder="Nombre del color (ej. Rosa)" value="' + esc(c.name) + '" maxlength="40">' +
+    '<input class="input" type="text" placeholder="Color (opcional, ej. Rosa)" value="' + esc(c.name) + '" maxlength="40">' +
     '<button type="button" class="quitar-c" data-quitar-color="' + esc(c.key) + '" aria-label="Quitar color">✕</button></div>').join('')
-    : '<p class="ayuda" style="margin-bottom:12px">Agrega al menos un color (si la prenda tiene uno solo, ponle su nombre).</p>';
+    : '<p class="ayuda" style="margin-bottom:12px">Sin colores: la prenda se guarda sin color.</p>';
 }
 $('#ed-add-color').onclick = () => {
   leerMatriz(); leerColores();
@@ -534,6 +534,7 @@ $('#ed-colores').addEventListener('click', e => {
   const b = e.target.closest('[data-quitar-color]'); if (!b) return;
   leerMatriz(); leerColores();
   ed.colores = ed.colores.filter(c => c.key !== b.dataset.quitarColor);
+  if (!ed.colores.length) ed.colores.push({key:'unico', name:'', hex:'#cccccc'});
   pintarColores(); pintarMatriz();
 });
 $('#ed-colores').addEventListener('input', () => { leerMatriz(); leerColores(); pintarMatriz(); });
@@ -548,7 +549,7 @@ function pintarMatriz(){
     let fila = 0;
     const celdas = ts.map(t => { const k = t + '|' + c.key; const v = ed.stock[k] || 0; fila += v; return '<td><input type="number" min="0" step="1" inputmode="numeric" data-k="' + esc(k) + '" value="' + v + '" aria-label="' + esc(c.name + ' ' + t) + '"></td>'; }).join('');
     total += fila;
-    return '<tr><td class="col"><i style="background:' + esc(c.hex) + '"></i>' + esc(c.name || 'Sin nombre') + '</td>' + celdas + '<td class="tot" data-fila>' + fila + '</td></tr>';
+    return '<tr><td class="col"><i style="background:' + esc(c.hex) + '"></i>' + esc(c.name || 'Sin color') + '</td>' + celdas + '<td class="tot" data-fila>' + fila + '</td></tr>';
   }).join('');
   $('#ed-matriz').innerHTML = '<div class="matriz"><table><thead><tr><th></th>' + ts.map(t => '<th>' + t + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
     '<p class="ayuda" style="margin-top:10px">Unidades disponibles por color y talla. Con 0 se muestra como no disponible.</p>';
@@ -576,7 +577,12 @@ async function guardar(){
   if (precio <= 0){ toast('El precio de venta debe ser mayor que 0', true); $('#ed-precio').focus(); return; }
   if (precio < 0 || costo < 0){ toast('Los precios no pueden ser negativos', true); return; }
   if (ant != null && ant <= precio){ toast('El precio anterior debe ser mayor que el precio de venta', true); $('#ed-ant').focus(); return; }
-  if (ed.colores.some(c => !c.name.trim())){ toast('Ponle nombre a todos los colores', true); return; }
+  if (ed.colores.length === 1 && !ed.colores[0].name.trim()){
+    const c0 = ed.colores[0];   // sin color: se guarda como "Único"
+    if (c0.key !== 'unico'){ TALLAS.forEach(t => { if (ed.stock[t + '|' + c0.key] != null) ed.stock[t + '|unico'] = ed.stock[t + '|' + c0.key]; }); c0.key = 'unico'; }
+    c0.name = 'Único'; c0.hex = '#cccccc';
+  }
+  if (ed.colores.some(c => !c.name.trim())){ toast('Ponle nombre a los colores o quita la fila vacía', true); return; }
   const nombres = ed.colores.map(c => c.name.trim().toLowerCase());
   if (new Set(nombres).size !== nombres.length){ toast('Hay colores con el mismo nombre', true); return; }
 
